@@ -107,6 +107,39 @@ intervallumonként tervezni, nem napi átlagra.
 A „napi átlagra tervezve” az átlagos intervallumterhelésre számolt Erlang C
 létszám, shrinkage-dzsel.
 
+## Előrejelzés múltbeli adatból (SQL) és Power BI
+
+```bash
+python historikus.py                        # fél év mintaforgalom
+python elorejelzes.py --db adatok/kapacitas.db
+```
+
+A múltbeli forgalom SQLite-ba kerül, és az előrejelzést SQL-nézetek számolják
+([sql/schema.sql](sql/schema.sql)):
+
+- **heti napfaktor:** hétfőn ×1,22, pénteken ×0,80 a hétköznapi átlaghoz képest;
+- **eseményszorzó** a naptárhoz kötött csúcsokra: számlakiküldés ×1,31, mérőóra-leolvasás ×1,15;
+- **napon belüli profil** a hét napjai szerint;
+- a **kiugró napok** (üzemzavar, `exception = 1`) kimaradnak. Ha nem jelölnénk őket, egy
+  üzemzavar a következő hetek előrejelzését is megemelné; ezt teszt ellenőrzi.
+
+Az előrejelzés a következő tíz munkanapra készül, és minden napra lefut rá a létszámterv
+mindkét módszerrel:
+
+```
+nap         esemény          hívás  csúcs  napi átlag  hiány a csúcson
+2026-11-30                    2448     60          39               21
+2026-12-04                    1610     38          27               11
+2026-12-07  számlakiküldés    3199     76          48               28
+```
+
+Az eredmény egy Power BI-ra kész csillagséma: [powerbi/kapacitas_adatmodell.xlsx](powerbi/kapacitas_adatmodell.xlsx).
+A betöltés, a kapcsolatok, a DAX-mértékek (hiányzó és felesleges óra, költség forintban) és a
+javasolt riport leírása: [powerbi/README.md](powerbi/README.md).
+
+A mintaadat szintetikus: egy áramszolgáltatói ügyfélszolgálat szokásos mintázatát követi,
+valódi ügyféladat nincs benne.
+
 ## Fájlok
 
 | Fájl | Mi van benne |
@@ -114,8 +147,14 @@ létszám, shrinkage-dzsel.
 | `erlang.py` | A matematika. Függőség nélkül, hogy önmagában tesztelhető legyen. |
 | `kapacitas.py` | CSV beolvasás és validálás, a terv, összesítő, export, parancssori felület. |
 | `app.py` | Streamlit webes felület. |
+| `historikus.py` | Szintetikus fél évnyi forgalom: napfaktor, számlakiküldés, leolvasás, üzemzavar. |
+| `sql/schema.sql` | SQLite táblák és az előrejelzést számoló nézetek. |
+| `adatbazis.py` | Betöltés az adatbázisba, előrejelzés kiolvasása. |
+| `elorejelzes.py` | A teljes lánc: múltbeli adat → SQL → előrejelzés → létszámterv → Power BI. |
+| `powerbi.py` | A csillagséma összeállítása és XLSX-be írása. |
 | `test_erlang.py` | Az Erlang-mag tesztjei, köztük publikált Erlang B / C táblákkal való összevetés. |
 | `test_kapacitas.py` | Validálás, terv, összesítő és export tesztjei. |
+| `test_elorejelzes.py` | SQL-nézetek, kiugró napok kezelése, előrejelzés és Power BI export tesztjei. |
 | `pelda_elorejelzes.csv` | Minta előrejelzés: egy munkanap, 2000 megkeresés. |
 
 ## Tesztek
@@ -125,7 +164,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-41 teszt. GitHub Actions minden pusholásnál lefuttatja őket (`.github/workflows/tests.yml`).
+52 teszt. GitHub Actions minden pusholásnál lefuttatja őket (`.github/workflows/tests.yml`).
 
 ## Megjegyzés a modellről
 
