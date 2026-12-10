@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.streamlit/secrets.toml
+kapacitasterv_*.csv
+kapacitasterv_*.xlsx
+.claude/
