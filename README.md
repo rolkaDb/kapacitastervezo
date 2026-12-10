@@ -60,6 +60,15 @@ Egy képernyő, három sáv:
 - **Alsó sáv:** export CSV-be és XLSX-be. A fájl fejlécében szerepel a futtatás
   időpontja és minden paraméter, hogy a számítás visszakövethető legyen.
 
+### Publikálás Streamlit Community Cloudra
+
+1. [share.streamlit.io](https://share.streamlit.io) → bejelentkezés GitHub-fiókkal.
+2. **Create app** → **Deploy a public app from GitHub**.
+3. Repository: `rolkaDb/kapacitastervezo`, branch: `main`, main file: `app.py`.
+4. **Advanced settings** → Python 3.12 → **Deploy**.
+
+A függőségeket a `requirements.txt`-ből, a színeket a `.streamlit/config.toml`-ból veszi.
+
 Hibás bemenetnél az alkalmazás nem számol: megmondja, melyik oszlop hiányzik,
 vagy melyik sor hibás (negatív, nem szám, nem egész, duplikált intervallum).
 
